@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum Mundial 2026</title>
+    <style>
+        /* --- 1. TEMA Y GLOBALES --- */
+        :root {
+            --bg-color: #eef4f0; /* Fondo verde muy clarito */
+            --primary: #005a3c; /* Verde bandera oscuro del álbum */
+            --secondary: #e3001b; /* Rojo vivo */
+            --accent: #8bc53f; /* Verde claro/limón */
+            --text-light: #ffffff;
+            --text-dark: #222222;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0; padding: 20px; color: var(--text-dark);
+        }
+
+        h1 { text-align: center; color: var(--primary); font-size: 2.5rem; text-transform: uppercase; letter-spacing: 2px;}
+
+        /* --- 2. DASHBOARD SUPERIOR (ESTADÍSTICAS) --- */
+        .top-dashboard {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            background: white; padding: 20px 30px; border-radius: 15px;
+            margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,90,60,0.15);
+            border-left: 8px solid var(--primary); gap: 20px;
+        }
+        .logo-stats-wrapper { display: flex; align-items: center; gap: 20px; flex: 1; min-width: 300px; }
+        .logo-mundial { height: 80px; object-fit: contain; }
+        .stats-container { display: flex; gap: 20px; text-align: center; }
+        .stat-box { background: var(--bg-color); padding: 10px 20px; border-radius: 8px; font-weight: bold; border: 1px solid #dce8e0;}
+        .stat-value { font-size: 1.8rem; color: var(--primary); margin-bottom: 5px; }
+        .stat-label { font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing: 1px;}
+
+        /* --- 3. SECCIONES ESPECIALES (FWC Y COCA COLA) --- */
+        .secciones-especiales-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px; margin-bottom: 40px;
+        }
+        .especial-card {
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            border-bottom: 6px solid var(--primary);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .especial-card.coca-cola { border-bottom-color: var(--secondary); }
+        .especial-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+        .especial-logo { height: 70px; object-fit: contain; margin-bottom: 10px; }
+
+        /* --- 4. GRID DE GRUPOS PRINCIPALES --- */
+        #contenedor-principal {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px; align-items: start;
+        }
+        .grupo-seccion { margin-bottom: 40px; }
+        .grupo-titulo {
+            background: var(--primary); color: var(--text-light);
+            padding: 10px 20px; border-radius: 8px; margin-bottom: 15px;
+            display: inline-block;
+        }
+        .dashboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+
+        .equipo-card {
+            background: white; padding: 15px 10px; border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            border-bottom: 5px solid var(--secondary);
+        }
+        .equipo-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+        .equipo-bandera-mini { width: 50px; height: 33px; object-fit: cover; border-radius: 4px; margin-bottom: 5px; border: 1px solid #ddd;}
+        h3 { margin: 5px 0; font-size: 1.1rem; }
+        .progreso-texto { font-weight: bold; color: #666; margin-top: 10px; font-size: 0.9rem;}
+
+        /* --- 5. MODAL (POPUP) --- */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; width: 90%; max-width: 800px; max-height: 80vh;
+            border-radius: 12px; padding: 20px; overflow-y: auto; position: relative;
+        }
+        .cerrar-modal {
+            position: absolute; top: 15px; right: 20px; font-size: 24px;
+            cursor: pointer; color: #aaa; font-weight: bold;
+        }
+        .cerrar-modal:hover { color: var(--primary); }
+        .modal-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;}
+        .modal-header img { width: 80px; border-radius: 4px; border: 1px solid #ccc;}
+        .modal-header h2 { margin: 0; color: var(--primary); }
+
+        /* --- 6. ESTAMPAS Y REPETIDAS (CLEAN UI) --- */
+        .grid-estampas { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
+
+        .estampa {
+            aspect-ratio: 3/4; border: 2px solid #ddd; border-radius: 8px;
+            display: flex; flex-direction: column; padding: 0;
+            font-size: 1.5rem; font-weight: bold; position: relative;
+            overflow: hidden; transition: all 0.2s;
+            background-color: white; box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        .estampa::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center; opacity: 0.15; z-index: 1;
+        }
+
+        .faltante { filter: grayscale(100%); opacity: 0.6; }
+        .obtenida {
+            border-color: var(--primary); background-color: #eef4f0;
+            box-shadow: 0 0 10px rgba(0, 90, 60, 0.4); filter: none; opacity: 1;
+        }
+        .obtenida span { color: var(--primary); }
+
+        /* Controles de Repetidas */
+        .numero-zona {
+            flex: 1; display: flex; justify-content: center; align-items: center; width: 100%; height: 100%;
+            cursor: pointer; position: relative; z-index: 2;
+        }
+        .numero-zona span { z-index: 2; text-shadow: 1px 1px 2px white; }
+
+        .btn-toggle-rep {
+            position: absolute; bottom: 5px; right: 5px;
+            background: rgba(255, 255, 255, 0.9); border: 1px solid var(--primary);
+            border-radius: 50%; width: 22px; height: 22px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 16px; line-height: 1; font-weight: bold; cursor: pointer; color: var(--primary);
+            z-index: 3; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .btn-toggle-rep:hover { background: var(--primary); color: white; }
+
+        .controles-rep {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(238, 244, 240, 0.95);
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            z-index: 5; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+            border-radius: 6px;
+        }
+        .controles-rep.mostrar { opacity: 1; pointer-events: auto; }
+
+        .btn-rep {
+            background: white; border: 2px solid var(--primary); border-radius: 50%; cursor: pointer;
+            font-size: 1.2rem; width: 32px; height: 32px; display: flex; justify-content: center; align-items: center;
+            color: var(--primary); font-weight: bold; transition: all 0.2s;
+        }
+        .btn-rep:hover { background: var(--primary); color: white; }
+
+        .badge-repetida {
+            position: absolute; top: 5px; right: 5px; background: var(--secondary); color: white;
+            border-radius: 50%; min-width: 20px; height: 20px; padding: 0 4px; z-index: 4;
+            display: flex; justify-content: center; align-items: center; font-size: 0.75rem; font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- 7. MODAL Y BOTÓN DE REPETIDAS --- */
+        .stat-box.clickable {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .stat-box.clickable:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: var(--accent);
+        }
+        .stat-box.disabled {
+            opacity: 0.8; cursor: default;
+        }
+
+        .lista-repetidas {
+            display: flex; flex-direction: column; gap: 10px;
+            max-height: 50vh; overflow-y: auto; padding-right: 10px;
+        }
+
+        /* Diseño de cada fila del inventario */
+        .item-repetida {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f9f9f9; padding: 12px 18px; border-radius: 8px;
+            border-left: 5px solid var(--accent);
+            font-weight: bold; font-size: 1.2rem; color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .item-rep-badge {
+            background: var(--accent); color: white; padding: 4px 12px;
+            border-radius: 15px; font-size: 1rem; box-shadow: 0 2px 4px rgba(139, 197, 63, 0.4);
+        }
+
+    </style>
+</head>
+<body>
+
+<h1>Colección Oficial 2026</h1>
+
+<div id="top-dashboard" class="top-dashboard"></div>
+<div id="secciones-especiales" class="secciones-especiales-container"></div>
+<div id="contenedor-principal"></div>
+
+<div id="modal" class="modal-overlay" onclick="cerrarModalFuera(event)">
+    <div class="modal-content">
+        <span class="cerrar-modal" onclick="cerrarModal()">&times;</span>
+        <div class="modal-header">
+            <img id="modal-bandera" src="" alt="Bandera">
+            <h2 id="modal-titulo">Equipo</h2>
+        </div>
+        <div id="modal-grid" class="grid-estampas"></div>
+    </div>
+</div>
+
+<!-- NUEVO: Modal de Inventario de Repetidas -->
+<div id="modal-repetidas" class="modal-overlay" onclick="cerrarModalRepetidasFuera(event)">
+    <div class="modal-content" style="max-width: 450px;">
+        <span class="cerrar-modal" onclick="cerrarModalRepetidas()">&times;</span>
+        <div class="modal-header" style="border-bottom: 2px solid var(--accent);">
+            <h2 style="color: var(--primary);">🔄 Inventario de Cambios</h2>
+        </div>
+        <div id="lista-repetidas-container" class="lista-repetidas">
+            <!-- Aquí se inyectará la lista con JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api/estampas';
+    let datosGlobales = [];
+
+    const banderasIso = {
+        "Mexico": "mx", "Sudafrica": "za", "Korea": "kr", "Chequia": "cz",
+        "Canada": "ca", "Bosnia": "ba", "Catar": "qa", "Suiza": "ch",
+        "Brasil": "br", "Marruecos": "ma", "Haiti": "ht", "Escocia": "gb-sct",
+        "EUA": "us", "Paraguay": "py", "Australia": "au", "Turquia": "tr",
+        "Alemania": "de", "Curazao": "cw", "Costa M": "ci", "Ecuador": "ec",
+        "Paises Bajo": "nl", "Japon": "jp", "Suecia": "se", "Tunez": "tn",
+        "Belgica": "be", "Egipto": "eg", "Iran": "ir", "Nueva Zela": "nz",
+        "Españitaa": "es", "Cabo Verde": "cv", "Arabia Saud": "sa", "Uruguay": "uy",
+        "Francia": "fr", "Senegal": "sn", "Irak": "iq", "Noruega": "no",
+        "Argentina": "ar", "Argelia": "dz", "Austria": "at", "Jordania": "jo",
+        "Portugal": "pt", "Congo": "cd", "Uzbekistan": "uz", "Colombia": "co",
+        "Inglaterra": "gb-eng", "Croacia": "hr", "Ghana": "gh", "Panama": "pa",
+        "FWC": "un", "Coca Cola": "un"
+    };
+
+    const estructuraGrupos = {
+        "Grupo A": ["Mexico", "Sudafrica", "Korea", "Chequia"],
+        "Grupo B": ["Canada", "Bosnia", "Catar", "Suiza"],
+        "Grupo C": ["Brasil", "Marruecos", "Haiti", "Escocia"],
+        "Grupo D": ["EUA", "Paraguay", "Australia", "Turquia"],
+        "Grupo E": ["Alemania", "Curazao", "Costa M", "Ecuador"],
+        "Grupo F": ["Paises Bajo", "Japon", "Suecia", "Tunez"],
+        "Grupo G": ["Belgica", "Egipto", "Iran", "Nueva Zela"],
+        "Grupo H": ["Españitaa", "Cabo Verde", "Arabia Saud", "Uruguay"],
+        "Grupo I": ["Francia", "Senegal", "Irak", "Noruega"],
+        "Grupo J": ["Argentina", "Argelia", "Austria", "Jordania"],
+        "Grupo K": ["Portugal", "Congo", "Uzbekistan", "Colombia"],
+        "Grupo L": ["Inglaterra", "Croacia", "Ghana", "Panama"]
+    };
+
+    async function cargarEstampas() {
+        const response = await fetch(API_URL);
+        datosGlobales = await response.json();
+        renderizarDashboard();
+
+        const modalAbierto = document.getElementById('modal-titulo').innerText;
+        if(modalAbierto !== "Equipo" && document.getElementById('modal').style.display === 'flex') {
+            abrirModal(modalAbierto);
+        }
+    }
+
+    function obtenerUrlBandera(equipo) {
+        const iso = banderasIso[equipo];
+        return iso ? `https://flagcdn.com/w160/${iso}.png` : 'https://via.placeholder.com/160x100?text=Logo';
+    }
+
+    function renderizarDashboard() {
+        const contenedor = document.getElementById('contenedor-principal');
+        const topDashboard = document.getElementById('top-dashboard');
+        const especialesContainer = document.getElementById('secciones-especiales');
+
+        contenedor.innerHTML = '';
+        especialesContainer.innerHTML = '';
+
+        let totalEstampas = 0;
+        let totalObtenidas = 0;
+        let totalRepetidas = 0;
+
+        const agrupadoBD = datosGlobales.reduce((acc, estampa) => {
+            totalEstampas++;
+            if (estampa.obtenida) totalObtenidas++;
+            totalRepetidas += (estampa.repetidas || 0);
+
+            if (!acc[estampa.equipo]) acc[estampa.equipo] = { obtenidas: 0, total: 0, estampas: [] };
+            acc[estampa.equipo].estampas.push(estampa);
+            acc[estampa.equipo].total++;
+            if (estampa.obtenida) acc[estampa.equipo].obtenidas++;
+            return acc;
+        }, {});
+
+        let faltantes = totalEstampas - totalObtenidas;
+        let porcentaje = totalEstampas === 0 ? 0 : Math.floor((totalObtenidas / totalEstampas) * 100);
+
+        // DASHBOARD TOP
+        topDashboard.innerHTML = `
+                <div class="logo-stats-wrapper">
+                    <img src="https://images.mediotiempo.com/0bD10hvgewYBfqGwFnT1PqfqmMg=/942x532/uploads/media/2025/07/31/el-mundial-arrancara-el-proximo-1.jpg" alt="Logo 2026" class="logo-mundial">
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <strong style="color: var(--primary);">Progreso del Álbum</strong>
+                            <strong style="color: var(--secondary);">${porcentaje}%</strong>
+                        </div>
+                        <div style="width: 100%; background: #dce8e0; height: 12px; border-radius: 6px; overflow: hidden;">
+                            <div style="width: ${porcentaje}%; background: var(--secondary); height: 100%; transition: width 0.4s ease-out;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-value">${totalObtenidas}</div>
+                        <div class="stat-label">Adquiridas</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" style="color: var(--secondary);">${faltantes}</div>
+                        <div class="stat-label">Faltantes</div>
+                    </div>
+                    <!-- Modificado para ser un botón interactivo -->
+                    <div class="stat-box ${totalRepetidas > 0 ? 'clickable' : 'disabled'}"
+                         ${totalRepetidas > 0 ? 'onclick="abrirModalRepetidas()"' : ''}>
+                        <div class="stat-value" style="color: var(--accent);">${totalRepetidas}</div>
+                        <div class="stat-label">Repetidas</div>
+                    </div>
+                </div>
+            `;
+
+        // SECCIONES ESPECIALES
+        const datosEspeciales = [
+            { id: 'FWC', logo: '/img/logo-mundial.png', clase: '', colorBarra: 'var(--primary)' },
+            { id: 'Coca Cola', logo: '/img/Coca-Cola-Logo.png', clase: 'coca-cola', colorBarra: 'var(--secondary)' }
+        ];
+
+        datosEspeciales.forEach(esp => {
+            const datos = agrupadoBD[esp.id];
+            if (!datos) return;
+
+            const card = document.createElement('div');
+            card.className = `especial-card ${esp.clase}`;
+            card.onclick = () => abrirModal(esp.id);
+
+            card.innerHTML = `
+                    <img src="${esp.logo}" alt="Logo ${esp.id}" class="especial-logo" onerror="this.src='https://via.placeholder.com/150x60?text=LOGO+${esp.id}'">
+                    <h3>${esp.id}</h3>
+                    <div class="progreso-texto">${datos.obtenidas} / ${datos.total} estampas</div>
+                    <div style="width: 100%; background: #eee; height: 8px; border-radius: 4px; margin-top: 15px; overflow: hidden;">
+                        <div style="width: ${(datos.obtenidas / datos.total) * 100}%; background: ${esp.colorBarra}; height: 100%; transition: width 0.3s;"></div>
+                    </div>
+                `;
+            especialesContainer.appendChild(card);
+        });
+
+        // GRUPOS
+        for (const [nombreGrupo, equiposDelGrupo] of Object.entries(estructuraGrupos)) {
+            const seccion = document.createElement('div');
+            seccion.className = 'grupo-seccion';
+            seccion.innerHTML = `<h2 class="grupo-titulo">${nombreGrupo}</h2>`;
+
+            const dashboardGrid = document.createElement('div');
+            dashboardGrid.className = 'dashboard';
+
+            equiposDelGrupo.forEach(equipo => {
+                const datosEquipo = agrupadoBD[equipo];
+                if (!datosEquipo) return;
+
+                const card = document.createElement('div');
+                card.className = 'equipo-card';
+                card.onclick = () => abrirModal(equipo);
+
+                const urlBandera = obtenerUrlBandera(equipo);
+
+                card.innerHTML = `
+                        <img src="${urlBandera}" class="equipo-bandera-mini" alt="Bandera ${equipo}">
+                        <h3>${equipo}</h3>
+                        <div class="progreso-texto">${datosEquipo.obtenidas} / ${datosEquipo.total} estampas</div>
+                        <div style="width: 100%; background: #eee; height: 8px; border-radius: 4px; margin-top: 10px; overflow: hidden;">
+                            <div style="width: ${(datosEquipo.obtenidas / datosEquipo.total) * 100}%; background: var(--accent); height: 100%; transition: width 0.3s;"></div>
+                        </div>
+                    `;
+                dashboardGrid.appendChild(card);
+            });
+
+            seccion.appendChild(dashboardGrid);
+            contenedor.appendChild(seccion);
+        }
+    }
+
+    function abrirModal(equipo, idAbierto = null) {
+        const modal = document.getElementById('modal');
+        const titulo = document.getElementById('modal-titulo');
+        const bandera = document.getElementById('modal-bandera');
+        const grid = document.getElementById('modal-grid');
+
+        const urlBandera = obtenerUrlBandera(equipo);
+
+        titulo.innerText = equipo;
+        bandera.src = urlBandera;
+        grid.innerHTML = '';
+
+        const estampasEquipo = datosGlobales.filter(e => e.equipo === equipo).sort((a, b) => a.numero - b.numero);
+
+        estampasEquipo.forEach(est => {
+            const div = document.createElement('div');
+            div.className = `estampa ${est.obtenida ? 'obtenida' : 'faltante'}`;
+            div.style.setProperty('--bg-image', `url(${urlBandera})`);
+
+            const numRepetidas = est.repetidas || 0;
+
+            div.innerHTML = `
+                    <style>.estampa-${est.id}::before { background-image: var(--bg-image); }</style>
+
+                    <div class="numero-zona" onclick="toggleEstampa(${est.id})">
+                        <span>${est.numero}</span>
+                        ${numRepetidas > 0 ? `<div class="badge-repetida">+${numRepetidas}</div>` : ''}
+                    </div>
+
+                    ${est.obtenida ? `
+                    <div class="btn-toggle-rep" onclick="abrirControles(${est.id}, event)">+</div>
+
+                    <div id="controles-${est.id}" class="controles-rep ${idAbierto === est.id ? 'mostrar' : ''}" onclick="event.stopPropagation()">
+                        <button class="btn-rep" onclick="cambiarRepetida(${est.id}, 'restar', event)">-</button>
+                        <button class="btn-rep" onclick="cambiarRepetida(${est.id}, 'sumar', event)">+</button>
+                    </div>
+                    ` : ''}
+                `;
+
+            div.classList.add(`estampa-${est.id}`);
+            grid.appendChild(div);
+        });
+
+        modal.style.display = 'flex';
+    }
+
+    function abrirControles(id, event) {
+        event.stopPropagation();
+        document.querySelectorAll('.controles-rep.mostrar').forEach(el => el.classList.remove('mostrar'));
+        document.getElementById(`controles-${id}`).classList.add('mostrar');
+    }
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.controles-rep') && !event.target.closest('.btn-toggle-rep')) {
+            document.querySelectorAll('.controles-rep.mostrar').forEach(el => el.classList.remove('mostrar'));
+        }
+    });
+
+    function cerrarModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+
+    function cerrarModalFuera(event) {
+        if (event.target === document.getElementById('modal')) {
+            cerrarModal();
+        }
+    }
+
+    async function toggleEstampa(id) {
+        const index = datosGlobales.findIndex(e => e.id === id);
+        if(index !== -1) {
+            datosGlobales[index].obtenida = !datosGlobales[index].obtenida;
+
+            // Si la desmarcamos, las repetidas se resetean a 0
+            if(!datosGlobales[index].obtenida) {
+                datosGlobales[index].repetidas = 0;
+            }
+
+            abrirModal(datosGlobales[index].equipo);
+            renderizarDashboard();
+        }
+        await fetch(`${API_URL}/${id}`, { method: 'PUT' });
+    }
+
+    async function cambiarRepetida(id, operacion, event) {
+        event.stopPropagation();
+
+        const index = datosGlobales.findIndex(e => e.id === id);
+        if(index !== -1) {
+            let actuales = datosGlobales[index].repetidas || 0;
+            if(operacion === 'sumar') {
+                datosGlobales[index].repetidas = actuales + 1;
+                datosGlobales[index].obtenida = true;
+            } else if(operacion === 'restar' && actuales > 0) {
+                datosGlobales[index].repetidas = actuales - 1;
+            }
+            abrirModal(datosGlobales[index].equipo, id);
+            renderizarDashboard();
+        }
+
+        await fetch(`${API_URL}/${id}/repetida/${operacion}`, { method: 'PUT' });
+    }
+
+    cargarEstampas();
+
+
+    // Diccionario de abreviaturas estilo FIFA
+    function abreviarEquipo(nombre) {
+        const excepciones = {
+            "Paises Bajo": "NED", "EUA": "USA", "Españitaa": "ESP",
+            "Cabo Verde": "CPV", "Arabia Saud": "KSA", "Nueva Zela": "NZL",
+            "Costa M": "CRC", "Sudafrica": "RSA", "Korea": "KOR",
+            "Chequia": "CZE", "Japon": "JPN", "Suiza": "SUI",
+            "Marruecos": "MAR", "Alemania": "GER", "FWC": "FWC", "Coca Cola": "COC"
+        };
+        return excepciones[nombre] || nombre.substring(0, 3).toUpperCase();
+    }
+
+    // Abrir el modal de inventario
+    function abrirModalRepetidas() {
+        const contenedor = document.getElementById('lista-repetidas-container');
+        contenedor.innerHTML = '';
+
+        // Filtramos solo las que tienen repetidas
+        const repetidas = datosGlobales.filter(e => e.repetidas > 0);
+
+        // Ordenar alfabéticamente por equipo y luego por número
+        repetidas.sort((a, b) => {
+            if (a.equipo < b.equipo) return -1;
+            if (a.equipo > b.equipo) return 1;
+            return a.numero - b.numero;
+        });
+
+        if (repetidas.length === 0) return;
+
+        // Construir la lista visual
+        repetidas.forEach(est => {
+            const div = document.createElement('div');
+            div.className = 'item-repetida';
+
+            const abrev = abreviarEquipo(est.equipo);
+            // Asegurar que números como el 2 se vean como "02"
+            const numeroFormat = est.numero.toString().padStart(2, '0');
+
+            div.innerHTML = `
+                    <span>${abrev} - ${numeroFormat}</span>
+                    <span class="item-rep-badge">x${est.repetidas}</span>
+                `;
+            contenedor.appendChild(div);
+        });
+
+        document.getElementById('modal-repetidas').style.display = 'flex';
+    }
+
+    // Funciones para cerrar el modal de repetidas
+    function cerrarModalRepetidas() {
+        document.getElementById('modal-repetidas').style.display = 'none';
+    }
+
+    function cerrarModalRepetidasFuera(event) {
+        if (event.target === document.getElementById('modal-repetidas')) {
+            cerrarModalRepetidas();
+        }
+    }
+</script>
+</body>
+</html>
